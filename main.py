@@ -4,7 +4,10 @@ import matplotlib.pyplot as plt
 import transmitter.digital_source as src
 
 from transmitter.filter_tx import filter_tx
+from transmitter.encode_hamming import encode_hamming, get_parity_check_matrix
 from channel.simulate_channel import simulate_channel
+import receiver.digital_sink as snk
+from receiver.decode_hamming import decode_hamming
 from receiver.filter_rx import filter_rx
 
 def main():
