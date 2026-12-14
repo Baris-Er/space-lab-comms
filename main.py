@@ -63,9 +63,9 @@ def main(tx_power, switch_mod, switch_graph, n_bits):
 if __name__ == "__main__":
 
     # Globals
-    switch_graph_run = 0   # 0: single SNR with block plots, 1: BER vs SNR sweep
-    switch_mod = 1          # 0: 16-QAM, 1: 16-PSK
-    n_bits = 10080          # >= 10^4 and multiple of 16
+    switch_graph_run = 0    # 0: single SNR with block plots, 1: BER vs SNR sweep
+    switch_mod = 0          # 0: 16-QAM, 1: 16-PSK
+    n_bits = 40000          # >= 10^4 and multiple of 16
     usf_filter = 8
     dsf_filter = 8
 
@@ -106,13 +106,17 @@ if __name__ == "__main__":
             print(f"  BER with coding:    {ber_coded[i]:.5e}")
             print(f"  BER without coding: {ber_uncoded[i]:.5e}")
 
+        # Mask 0 values with NaN so semilogy does not draw vertical drop-off lines
+        ber_uncoded_plot = np.where(ber_uncoded > 0, ber_uncoded, np.nan)
+        ber_coded_plot   = np.where(ber_coded > 0, ber_coded, np.nan)
+
         # Plotting
         mod_label = "16-QAM" if switch_mod == 0 else "16-PSK"
         plt.figure(figsize=(8, 6))
 
         plt.semilogy(
             snr_measured,
-            ber_uncoded,
+            ber_uncoded_plot,
             'r--o',
             linewidth=1.8,
             markersize=6,
@@ -121,7 +125,7 @@ if __name__ == "__main__":
 
         plt.semilogy(
             snr_measured,
-            ber_coded,
+            ber_coded_plot,
             'b-s',
             linewidth=1.8,
             markersize=6,
@@ -134,6 +138,7 @@ if __name__ == "__main__":
         plt.grid(True, which="both", linestyle=":", alpha=0.6)
         plt.legend(loc="lower left", fontsize=10)
         plt.ylim(bottom=1e-5, top=1.0)
+        plt.xticks(snr_range_db)
         plt.tight_layout()
 
         plt.savefig("BER_SNR.png", dpi=300)
@@ -141,21 +146,3 @@ if __name__ == "__main__":
 
     else:
         print("Erroneous input for switch_graph_run. Try again")
-
-
-
-
-
-
-# The following requirements have to be fulfilled:
-# • Allow simulation of different receive SNRs (i.e., choose different transmit powers),
-# using an outer loop over SNRs from −5 dB to 30 dB in increments of 5 dB.
-
-# • Save the results in terms of average uncoded/coded bit error rate (BER) for different
-# receive SNRs/transmit powers choices in a vector.
-
-# • Simulate the BER for at least 10^4 bits per SNR.
-# • Plot the BER for coded and uncoded transmission in the same figure. Use different
-# colors or markers together with a legend to distinguish both curves.
-# • Save the BER plot as an image (jpg or png) named BER_SNR and upload them
-# together with your code to the correct StudIP folder.

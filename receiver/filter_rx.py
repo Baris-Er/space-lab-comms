@@ -3,12 +3,12 @@ import matplotlib.pyplot as plt
 
 
 def filter_rx(y, dsf_filter, switch_graph):
-    # matched filter: real & even sinc -> h*[-n] = h[n], same span=8 (129 taps) as tx
-    span = 8
+    # matched filter: real & even sinc -> h*[-n] = h[n], same span=64 (1025 taps) as tx
+    span = 64
     n = np.arange(-span * dsf_filter, span * dsf_filter + 1)
     h = np.sinc(n / dsf_filter)
 
-    # 'valid' trims the 128 edge samples from tx 'full' conv -> 0 timing offset
+    # 'valid' trims the 1024 edge samples from tx 'full' conv -> 0 timing offset
     # also rejects ~7/8 of wideband AWGN (~9 dB filtering gain)
     y_filt = np.convolve(y, h, mode='valid')
 
@@ -21,7 +21,7 @@ def filter_rx(y, dsf_filter, switch_graph):
     y_filt = y_filt / scale
 
     if switch_graph == 1:
-        # 1) filtered I-branch + sampled symbol points (red dots hit 4 QAM levels)
+        # 1) filtered I-branch + sampled symbol points
         plt.figure()
         plt.plot(np.real(y_filt[:200]), color='orange', label='Filtered I')
         idx = np.arange(0, len(y_filt[:200]), dsf_filter)
