@@ -6,9 +6,9 @@ def encode_hamming(b, parity_check_matrix):
     """
     API: 
     Channel Coding from a parity check matrix
-    : Restructuring of binary signal b with 4 bits of information and 3 bits to check errors 
-    : 7 bits of encoded information
-    * use Generation matrix G = [I | p] to construct the codeword c
+    : Restructuring of binary signal b with 4 bits of information + 3 bits to check errors 
+    : = 7 bits of encoded information
+    : use Generation matrix G = [I | p] to construct the codeword c
 
     c = encode_hamming(b, parity_check_matrix);
     
@@ -31,6 +31,8 @@ def encode_hamming(b, parity_check_matrix):
     G = np.hstack([identity, p]) 
 
     # reshape vector b to multiply with G and get codewords
+    # c = [u0 u1 u2 u3 p0 p1 p2]    
+    # c = (b * G) % 2
     b_blocks = b.reshape(-1, 4)
     c_blocks = np.matmul(b_blocks, G) % 2
 
@@ -48,10 +50,9 @@ def encode_hamming(b, parity_check_matrix):
 def get_parity_check_matrix():
     """"
     Helper function to get the parity check matrix H
-    code word = identity matrix * generation matrix
 
     Parity check matrix H     
-        H =  [p, I]
+        H = [p, I]
         : 7x3 matrix 
         : fixed size to decode and encode each 4 bit block independently
         : p = 4x3 

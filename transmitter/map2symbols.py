@@ -5,10 +5,8 @@ import matplotlib.pyplot as plt
 def map2symbols(c, switch_mod, switch_graph):
     """
     API:
-    Modulation
-    : This block facilitates Modulation of the encoded bit sequence
-    : to either 16-QAM (Quadrature Amplitude Modulation)
-    : or 16-PSK (Phase Shift Keying)
+    Modulation of the encoded bit sequence to either
+    16-QAM (Quadrature Amplitude Modulation) or 16-PSK (Phase Shift Keying)
 
     d = map2symbols(c, switch_mod, switch_graph);
 
@@ -74,8 +72,8 @@ def map2symbols(c, switch_mod, switch_graph):
             """
             16-QAM
             b = [b0 b1 b2 b3]
-            b0, b1 -> dI (real valued data, real pltis)
-            b2, b3 -> dQ (complex valued data, imaginary pltis)
+            b0, b1 -> dI (real valued data)
+            b2, b3 -> dQ (complex valued data)
 
             Average symbol power normalized to 1 according to:
                 E[|d|²] = (4 * (1² + 1²) + 8 * (1² + 3²) + 4 (3² + 3²)) / 16
@@ -100,8 +98,8 @@ def map2symbols(c, switch_mod, switch_graph):
             -> 360° / 16 = 22.5° per segment    
             ideal symbol is in the middle of the segment      
             """
-
-            if (b0, b1) == [(0, 0)] or (b0, b1) == [(1, 1)]: 
+            # depending on the base angle, we add or substract the relative angle for each symbol within a quadrant
+            if (b0, b1) == (0, 0) or (b0, b1) == (1, 1): 
                 theta = dict_base[(b0, b1)] + dict_symbol_angle[(b2, b3)]
             else:
                 theta = dict_base[(b0, b1)] - dict_symbol_angle[(b2, b3)]

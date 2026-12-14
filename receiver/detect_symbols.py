@@ -66,12 +66,12 @@ def detect_symbols(d_hat, switch_mod, switch_graph):
 
     for symbol in d_hat:
         # first separate the real and imaginary parts to get the quadrants
-        if symbol.real > 0:
+        if symbol.real >= 0:
             signI = +1
         else:
             signI = -1
 
-        if symbol.imag > 0:
+        if symbol.imag >= 0:
             signQ = +1
         else:
             signQ = -1

@@ -26,13 +26,7 @@ def count_errors(b, b_hat, c, c_hat):
         (: number of bit error from not encoded transmission)
         (-> compares the encoded transmitted bit c with the demodulated c_hat without decoding the channel)
     """ 
-                
-    # if b != b_hat:
-    #         BE = np.sum(b) 
-    # not a counter because in that case i need the input of the previous BE or the counter would be restarted
-    # if c != c_hat:
-    #         BEuc = np.sum(c)
-
+    
     # numpy sums the times that the vector b and b_hat are not equal
     BE = np.sum(b != b_hat) 
     BEuc = np.sum(c != c_hat)    
