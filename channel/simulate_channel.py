@@ -34,10 +34,11 @@ def simulate_channel(x, tx_power, switch_graph):
     SNR = 10 * np.log10(P_rx / N)
 
     if switch_graph == 1:
-        # overlay noisy vs clean I-branch (amplitudes ~1e-6 due to ~129.6 dB loss)
+        # plot 200 samples from the middle to avoid filter edge tails (amp ~1e-6)
+        mid = max(0, len(y) // 2 - 100)
         plt.figure()
-        plt.plot(np.real(y[:200]), color='orange', alpha=0.8, label='Received y (I)')
-        plt.plot(np.real(y_sig[:200]), color='black', linestyle='--', label='Signal without noise (I)')
+        plt.plot(np.real(y[mid:mid + 200]), color='orange', alpha=0.8, label='Received y (I)')
+        plt.plot(np.real(y_sig[mid:mid + 200]), color='black', linestyle='--', label='Signal without noise (I)')
         plt.title(f'Channel Output (SNR = {SNR:.1f} dB)')
         plt.xlabel('Samples')
         plt.ylabel('Amplitude')
