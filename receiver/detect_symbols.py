@@ -159,7 +159,7 @@ def detect_symbols(d_hat, switch_mod, switch_graph):
             # additional separating lines to help visualize QAM
             mod_name = "16-QAM"
             thresh = 2.0 / np.sqrt(10) 
-            plt.axhline( thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
+            plt.axhline( thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5, label="Decision Thresholds") 
             plt.axhline(-thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
             plt.axvline( thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
             plt.axvline(-thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
@@ -197,7 +197,7 @@ def detect_symbols(d_hat, switch_mod, switch_graph):
         plt.title(f'{mod_name} Demodulation and decision boundaries')
         plt.xlabel('In-Phase (Real)') 
         plt.ylabel('Quadrature (Imaginary)') 
-        plt.grid(True, linestyle=':', alpha=0.6) 
+        plt.grid(True, linestyle='-', alpha=0.6) 
 
         plt.legend(loc='lower right')
         plt.show()

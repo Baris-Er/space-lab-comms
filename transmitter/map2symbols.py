@@ -158,7 +158,7 @@ def map2symbols(c, switch_mod, switch_graph):
         if switch_mod == 0: 
             # additional separating lines to help visualize QAM
             thresh = 2.0 / np.sqrt(10) 
-            plt.axhline(thresh, color='navy', linestyle=':', alpha=0.5) 
+            plt.axhline(thresh, color='navy', linestyle=':', alpha=0.5, label="Decision Thresholds") 
             plt.axhline(-thresh, color='navy', linestyle=':', alpha=0.5) 
             plt.axvline(thresh, color='navy', linestyle=':', alpha=0.5) 
             plt.axvline(-thresh, color='navy', linestyle=':', alpha=0.5) 
@@ -196,7 +196,7 @@ def map2symbols(c, switch_mod, switch_graph):
         
         plt.xlabel('In-Phase (Real)') 
         plt.ylabel('Quadrature (Imaginary)') 
-        plt.grid(True, linestyle=':', alpha=0.6) 
+        plt.grid(True, linestyle='-', alpha=0.6) 
                 
         plt.legend(loc='lower right')
         plt.show()
