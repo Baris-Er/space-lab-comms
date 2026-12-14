@@ -194,8 +194,8 @@ def map2symbols(c, switch_mod, switch_graph):
         plt.xlim(-1.4, 1.4) 
         plt.ylim(-1.4, 1.4)
         
-        plt.xlabel('In-Phase (Real / dI)') 
-        plt.ylabel('Quadrature (Imaginary / dQ)') 
+        plt.xlabel('In-Phase (Real)') 
+        plt.ylabel('Quadrature (Imaginary)') 
         plt.grid(True, linestyle=':', alpha=0.6) 
                 
         plt.legend(loc='lower right')

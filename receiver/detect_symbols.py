@@ -149,7 +149,7 @@ def detect_symbols(d_hat, switch_mod, switch_graph):
             marker='.',
             s=50, 
             zorder=3, 
-            label='Received symbols (d_hat)',
+            label='Received symbols',
         )
         
         plt.axhline(0, color='black', linestyle='--', linewidth=1, alpha=0.7) 
