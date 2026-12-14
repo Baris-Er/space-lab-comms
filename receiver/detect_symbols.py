@@ -159,10 +159,10 @@ def detect_symbols(d_hat, switch_mod, switch_graph):
             # additional separating lines to help visualize QAM
             mod_name = "16-QAM"
             thresh = 2.0 / np.sqrt(10) 
-            plt.axhline( thresh, color='gray', linestyle=':', linewidth=1, alpha=0.5) 
-            plt.axhline(-thresh, color='gray', linestyle=':', linewidth=1, alpha=0.5) 
-            plt.axvline( thresh, color='gray', linestyle=':', linewidth=1, alpha=0.5) 
-            plt.axvline(-thresh, color='gray', linestyle=':', linewidth=1, alpha=0.5) 
+            plt.axhline( thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
+            plt.axhline(-thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
+            plt.axvline( thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
+            plt.axvline(-thresh, color='navy', linestyle=':', linewidth=1, alpha=0.5) 
 
         else: 
             # Circle to help visualize PSK 
