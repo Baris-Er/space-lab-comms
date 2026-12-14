@@ -16,51 +16,38 @@ from receiver import (
     filter_rx,
 )
 
+
 def main(tx_power, switch_mod, switch_graph, n_bits):
     """
     Main executes one iteration of the complete transmission chain
 
     Arguments:
-        tx_power        amplification factor at transmitter
-        switch_mode     switch between 16-QAM (0) or 16-PSK (1) modulation
-        switch_graph    switch graphical output off (0) or on (1) 
+        tx_power        transmit power in dBm
+        switch_mod      switch between 16-QAM (0) or 16-PSK (1) modulation
+        switch_graph    switch graphical output off (0) or on (1)
         n_bits          number of bits to be transmitted
 
-    Returns: 
+    Returns:
         BE              Number of incorrectly received bits with coding
-        BEuc            Number of incorrectly received bits without coding            
+        BEuc            Number of incorrectly received bits without coding
+        snr             Measured reception SNR in dB
     """
 
     ############ Digital Source
     b = generate_bits(n_bits)
 
-    ############ Channel Coding: Encoding 
+    ############ Channel Coding: Encoding
     parity_check_matrix = get_parity_check_matrix()
     c = encode_hamming(b, parity_check_matrix)
 
     ############ Modulation
     d = map2symbols(c, switch_mod, switch_graph)
 
-    ############ Filter
-    # # fake normalized 16-QAM symbols
-    # np.random.seed(42)
-    # levels = np.array([-3, -1, 1, 3]) / np.sqrt(10)
-
-    # d = np.random.choice(levels, size=700) + 1j * np.random.choice(levels, size=700)
-    # d = d / np.sqrt(np.mean(np.abs(d) ** 2))
-
-    # 1) 100 dB SNR check (PL_dB + N_dBm = 42.195 dBm -> 142.2 dBm gives ~100 dB SNR)
+    ############ Filter & Channel
     x = filter_tx(d, usf_filter, switch_graph)
     y, snr = simulate_channel(x, tx_power, switch_graph)
     d_hat = filter_rx(y, dsf_filter, switch_graph)
 
-    print(f"High SNR -> SNR: {snr:.2f} dB | Max symbol error: {np.max(np.abs(d - d_hat)):.4f}")
-
-    # # 2) Visual check at ~10 dB SNR (tx_power = 52.2 dBm)
-    # y_low, snr_low = simulate_channel(x, tx_power, switch_graph)
-    # d_hat_low = filter_rx(y_low, dsf_filter, switch_graph)
-    # print(f"10 dB check -> SNR: {snr_low:.2f} dB | Rx power: {np.mean(np.abs(d_hat_low)**2):.4f}")
-    
     ############ Demodulation
     c_hat = detect_symbols(d_hat, switch_mod, switch_graph)
 
@@ -70,89 +57,88 @@ def main(tx_power, switch_mod, switch_graph, n_bits):
     ############ Digital Sink
     BE, BEuc = count_errors(b, b_hat, c, c_hat)
 
-    return BE, BEuc
-    
+    return BE, BEuc, snr
+
 
 if __name__ == "__main__":
 
-    # and simulation for different SNRs (generating BER vs. SNR plot)
-    # Control the current mode using a global switch_graph_run parameter.
-
-    # Globals    
-    # switch_graph_run = 0    # Single SNR simulation 
-    switch_graph_run = 1    # simulation for different SNRs (loop from -5 to 30 dB)
-    # switch_mod = 0 #QAM
-    switch_mod = 1 #PSK
-    n_bits = 10080
-    # n_bits = 16
+    # Globals
+    switch_graph_run = 0   # 0: single SNR with block plots, 1: BER vs SNR sweep
+    switch_mod = 1          # 0: 16-QAM, 1: 16-PSK
+    n_bits = 10080          # >= 10^4 and multiple of 16
     usf_filter = 8
-    # tx_power = 142.2
-    
     dsf_filter = 8
 
+    # PL_dB (~129.59 dB) + N_dBm (~-87.39 dBm) = 42.195 dBm -> tx_power = target_SNR + 42.195
+    tx_power_offset = 42.195
+    n_coded_bits = (n_bits * 7) // 4
 
     if switch_graph_run == 0:
-        # Single SNR simulation including plots of all blocks, but no BER curve
-        # ~10 dB SNR (tx_power = 52.2 dBm)
+        # Single SNR simulation (~10 dB SNR -> tx_power = 52.2 dBm)
         tx_power = 52.2
         switch_graph = 1
-        print(f"Single SNR simulation for {tx_power} dBm ~ 10 dB SNR")
-        
-        BE, BEuc = main(tx_power, switch_mod, switch_graph, n_bits)
+        print(f"Single SNR simulation for {tx_power} dBm (~10 dB SNR)")
 
-        print(f"Results for {tx_power} dB:")
-        print(f" - Number of incorrectly received bits with coding: {BE}")
-        print(f" - Number of incorrectly received bits without coding: {BEuc}")
+        BE, BEuc, snr = main(tx_power, switch_mod, switch_graph, n_bits)
+
+        print(f"Results for SNR = {snr:.2f} dB (tx_power = {tx_power} dBm):")
+        print(f" - Coded errors:   {BE} / {n_bits} (BER = {BE / n_bits:.5e})")
+        print(f" - Uncoded errors: {BEuc} / {n_coded_bits} (BER = {BEuc / n_coded_bits:.5e})")
+
     elif switch_graph_run == 1:
-        # loop over SNRs from −5 dB to 30 dB in increments of 5 dB
+        # Outer loop over receive SNRs from -5 dB to 30 dB in increments of 5 dB
         snr_range_db = np.arange(-5, 35, 5)
+        snr_measured = np.zeros(len(snr_range_db))
         ber_coded    = np.zeros(len(snr_range_db))
         ber_uncoded  = np.zeros(len(snr_range_db))
-        switch_graph = 0        
+        switch_graph = 0
         print(f"SNR Range from {snr_range_db[0]} dB to {snr_range_db[-1]} dB")
 
         for i, snr_val in enumerate(snr_range_db):
-            BE, BEuc = main(snr_val, switch_mod, switch_graph, n_bits)
+            tx_power = snr_val + tx_power_offset
+            BE, BEuc, snr = main(tx_power, switch_mod, switch_graph, n_bits)
 
-            ber_coded[i]  = BE  
-            ber_uncoded[i] = BEuc
+            snr_measured[i] = snr
+            ber_coded[i]    = BE / n_bits
+            ber_uncoded[i]  = BEuc / n_coded_bits
 
-            print(f"SNR: {snr_val:2d} dB")
-            print(f"BER with coding: {ber_coded[i]:.5e}")
-            print(f"BER without coding: {ber_uncoded[i]:.5e}")
+            print(f"Target SNR: {snr_val:2d} dB | Measured SNR: {snr:5.2f} dB | tx_power: {tx_power:.2f} dBm")
+            print(f"  BER with coding:    {ber_coded[i]:.5e}")
+            print(f"  BER without coding: {ber_uncoded[i]:.5e}")
 
         # Plotting
-        plt.figure(figsize=(8,6))
+        mod_label = "16-QAM" if switch_mod == 0 else "16-PSK"
+        plt.figure(figsize=(8, 6))
 
         plt.semilogy(
-            snr_range_db,
+            snr_measured,
             ber_uncoded,
             'r--o',
-            linewidth = 1.8,
-            markersize= 6,
+            linewidth=1.8,
+            markersize=6,
             label="Uncoded transmission"
         )
 
         plt.semilogy(
-            snr_range_db,
+            snr_measured,
             ber_coded,
             'b-s',
-            linewidth = 1.8,
-            markersize= 6,
-            label="Encoded transmission"
+            linewidth=1.8,
+            markersize=6,
+            label="Encoded transmission ([7,4] Hamming)"
         )
 
-        plt.title("BER vs. SNR")
+        plt.title(f"BER vs. SNR ({mod_label})")
         plt.xlabel("Reception SNR (dB)")
         plt.ylabel("Bit Error Rate")
-        plt.grid(True, which="both", linestyle=":", alpha= 0.6)
+        plt.grid(True, which="both", linestyle=":", alpha=0.6)
         plt.legend(loc="lower left", fontsize=10)
         plt.ylim(bottom=1e-5, top=1.0)
         plt.tight_layout()
 
         plt.savefig("BER_SNR.png", dpi=300)
         plt.show()
-               
+
     else:
         print("Erroneous input for switch_graph_run. Try again")
 
