@@ -64,7 +64,7 @@ def map2symbols(c, switch_mod, switch_graph):
         b2 = c[bit +2]
         b3 = c[bit +3]
 
-        b_str = f'{b0}{b1}{b2}{b3}' 
+        b_str = f'{int(b0)}{int(b1)}{int(b2)}{int(b3)}'
         b.append(b_str)
 
         # Signal Space Constellations and Bit-to-Symbol-Mapping (Gray-Coding)
@@ -172,9 +172,27 @@ def map2symbols(c, switch_mod, switch_graph):
             plt.gca().add_patch(circle) 
             plt.title('16-PSK Signal Space Constellation')
 
+            symbol_angle = np.pi/8 
+            for n in range(16):
+                angle_boundary = symbol_angle * n
+                x_end = 1.15 * np.cos(angle_boundary)
+                y_end = 1.15 * np.sin(angle_boundary)
+
+                if n == 0:
+                    plt.plot(
+                        [0, x_end],
+                        [0, y_end],
+                        color='gray', 
+                        linestyle=':',
+                        alpha=0.5,
+                        label='Decision boundaries'
+                    )                
+                else: 
+                    plt.plot([0, x_end], [0, y_end], color='gray', linestyle=':', alpha=0.5)
+            
         plt.axis('equal')
-        plt.xlim(-1.2, 1.2) 
-        plt.ylim(-1.2, 1.2)
+        plt.xlim(-1.4, 1.4) 
+        plt.ylim(-1.4, 1.4)
         
         plt.xlabel('In-Phase (Real / dI)') 
         plt.ylabel('Quadrature (Imaginary / dQ)') 

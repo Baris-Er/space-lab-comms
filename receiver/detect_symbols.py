@@ -197,6 +197,7 @@ def detect_symbols(d_hat, switch_mod, switch_graph):
         plt.title(f'{mod_name} Demodulation and decision boundaries')
         plt.xlabel('In-Phase (Real)') 
         plt.ylabel('Quadrature (Imaginary)') 
+        plt.grid(True, linestyle=':', alpha=0.6) 
 
         plt.legend(loc='lower right')
         plt.show()
